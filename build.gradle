@@ -1,8 +1,14 @@
 plugins {
     id 'java'
+    id 'maven-publish'
 }
 
-group = 'org.epam'
+java {
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+}
+
+group = 'org.sample'
 version = '1.0-SNAPSHOT'
 
 repositories {
@@ -10,11 +16,67 @@ repositories {
 }
 
 dependencies {
+    // Serenity BDD (main)
+    implementation 'net.serenity-bdd:serenity-core:3.9.1'
+
+    // JUnit 5
     testImplementation platform('org.junit:junit-bom:6.0.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // Serenity BDD (test)
+    testImplementation 'net.serenity-bdd:serenity-junit5:3.9.1'
+
+    // REST Assured
+    testImplementation 'io.rest-assured:rest-assured:5.4.0'
+
+    // SQL Server JDBC Driver
+    testImplementation 'com.microsoft.sqlserver:mssql-jdbc:12.2.0.jre11'
+
+    // Mockito for testing
+    testImplementation 'org.mockito:mockito-core:5.7.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.7.0'
 }
 
 test {
     useJUnitPlatform()
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/sid8573/taf-sample")
+            credentials {
+                username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
+                password = project.findProperty("gpr.token") ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
+    }
+    publications {
+        gpr(MavenPublication) {
+            from components.java
+            pom {
+                name = "TAF Sample"
+                description = "Test Automation Framework (TAF) with Serenity BDD"
+                url = "https://github.com/sid8573/taf-sample"
+                licenses {
+                    license {
+                        name = "Apache License 2.0"
+                        url = "https://opensource.org/licenses/Apache-2.0"
+                    }
+                }
+                developers {
+                    developer {
+                        id = "MohdSadique"
+                        name = "Mohd Sadique"
+                    }
+                }
+                scm {
+                    connection = "scm:git:https://github.com/sid8573/taf-sample.git"
+                    url = "https://github.com/sid8573/taf-sample"
+                }
+            }
+        }
+    }
 }
